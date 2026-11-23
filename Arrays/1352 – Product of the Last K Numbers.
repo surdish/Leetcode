@@ -1,0 +1,24 @@
+class ProductOfNumbers {
+
+    int[] arr;
+    int count;
+
+    public ProductOfNumbers() {
+        arr = new int[40000];
+        count = 0;
+    }
+
+    public void add(int num) {
+        arr[count++] = num;
+    }
+
+    public int getProduct(int k) {
+        int product = 1;
+
+        for (int i = count - k; i < count; i++) {
+            product *= arr[i];
+        }
+
+        return product;
+    }
+}
