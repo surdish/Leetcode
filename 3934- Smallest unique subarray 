@@ -1,0 +1,48 @@
+import java.util.*;
+
+class Solution {
+    static final long MOD = (1L << 61) - 1;
+
+    static long mul(long a, long b) {
+        long hi = Math.multiplyHigh(a, b), lo = a * b;
+        long res = (lo & MOD) + ((hi << 3) | (lo >>> 61));
+        res = (res & MOD) + (res >>> 61);
+        return res >= MOD ? res - MOD : res;
+    }
+
+    public int smallestUniqueSubarray(int[] nums) {
+        int n = nums.length;
+        long base = 1_000_003L + new Random().nextInt(1_000_000);
+        long[] h = new long[n + 1], pw = new long[n + 1];
+        pw[0] = 1;
+        for (int i = 0; i < n; i++) {
+            h[i + 1] = (mul(h[i], base) + nums[i] + 1) % MOD;
+            pw[i + 1] = mul(pw[i], base);
+        }
+
+        int lo = 1, hi = n; // length n is always unique
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (hasUnique(h, pw, n, mid)) hi = mid;
+            else lo = mid + 1;
+        }
+        return lo;
+    }
+
+    private boolean hasUnique(long[] h, long[] pw, int n, int len) {
+        int m = n - len + 1;
+        long[] a = new long[m];
+        for (int i = 0; i < m; i++) {
+            long v = h[i + len] - mul(h[i], pw[len]);
+            if (v < 0) v += MOD;
+            a[i] = v;
+        }
+        Arrays.sort(a);
+        for (int i = 0; i < m; i++) {
+            boolean samePrev = i > 0 && a[i] == a[i - 1];
+            boolean sameNext = i < m - 1 && a[i] == a[i + 1];
+            if (!samePrev && !sameNext) return true;
+        }
+        return false;
+    }
+}
