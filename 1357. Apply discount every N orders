@@ -1,0 +1,28 @@
+class Cashier {
+    private int n;
+    private int discount;
+    private int count;
+    private int[] priceOf; // product ID -> price (IDs are at most 200)
+
+    public Cashier(int n, int discount, int[] products, int[] prices) {
+        this.n = n;
+        this.discount = discount;
+        this.count = 0;
+        priceOf = new int[201];
+        for (int i = 0; i < products.length; i++) {
+            priceOf[products[i]] = prices[i];
+        }
+    }
+
+    public double getBill(int[] product, int[] amount) {
+        count++;
+        long bill = 0;
+        for (int j = 0; j < product.length; j++) {
+            bill += (long) amount[j] * priceOf[product[j]];
+        }
+        if (count % n == 0) {
+            return bill * ((100.0 - discount) / 100.0);
+        }
+        return (double) bill;
+    }
+}
