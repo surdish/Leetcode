@@ -1,0 +1,46 @@
+import java.util.*;
+
+class Solution {
+    private int[] parent;
+
+    private int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]]; // path compression
+            x = parent[x];
+        }
+        return x;
+    }
+
+    public String smallestStringWithSwaps(String s, List<List<Integer>> pairs) {
+        int n = s.length();
+        parent = new int[n];
+        for (int i = 0; i < n; i++) parent[i] = i;
+
+        // union indices that can be swapped
+        for (List<Integer> p : pairs) {
+            int a = find(p.get(0));
+            int b = find(p.get(1));
+            if (a != b) parent[a] = b;
+        }
+
+        // for each component, count its letters
+        int[][] cnt = new int[n][];
+        for (int i = 0; i < n; i++) {
+            int root = find(i);
+            if (cnt[root] == null) cnt[root] = new int[26];
+            cnt[root][s.charAt(i) - 'a']++;
+        }
+
+        // fill indices left to right with the smallest remaining letter of their component
+        char[] res = new char[n];
+        int[] ptr = new int[n]; // current smallest letter pointer per component
+        for (int i = 0; i < n; i++) {
+            int root = find(i);
+            int[] c = cnt[root];
+            while (c[ptr[root]] == 0) ptr[root]++;
+            res[i] = (char) ('a' + ptr[root]);
+            c[ptr[root]]--;
+        }
+        return new String(res);
+    }
+}
