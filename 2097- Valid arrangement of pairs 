@@ -1,0 +1,48 @@
+import java.util.*;
+
+class Solution {
+    public int[][] validArrangement(int[][] pairs) {
+        int m = pairs.length;
+
+        Map<Integer, Deque<Integer>> graph = new HashMap<>();
+        Map<Integer, Integer> degree = new HashMap<>(); // out - in
+
+        for (int[] p : pairs) {
+            graph.computeIfAbsent(p[0], k -> new ArrayDeque<>()).push(p[1]);
+            degree.merge(p[0], 1, Integer::sum);
+            degree.merge(p[1], -1, Integer::sum);
+        }
+
+        // start at the node with out - in == 1, otherwise (Euler circuit) any node
+        int start = pairs[0][0];
+        for (Map.Entry<Integer, Integer> e : degree.entrySet()) {
+            if (e.getValue() == 1) {
+                start = e.getKey();
+                break;
+            }
+        }
+
+        // iterative Hierholzer's algorithm
+        int[][] res = new int[m][2];
+        int idx = m - 1;
+        Deque<Integer> stack = new ArrayDeque<>();
+        stack.push(start);
+
+        while (!stack.isEmpty()) {
+            int u = stack.peek();
+            Deque<Integer> adj = graph.get(u);
+            if (adj != null && !adj.isEmpty()) {
+                stack.push(adj.pop());
+            } else {
+                stack.pop();
+                if (!stack.isEmpty()) {
+                    // edge (stack.peek() -> u), filled in reverse order
+                    res[idx][0] = stack.peek();
+                    res[idx][1] = u;
+                    idx--;
+                }
+            }
+        }
+        return res;
+    }
+}
