@@ -1,0 +1,35 @@
+class Solution {
+    public boolean canMakeSubsequence(String s, String t) {
+        int m = s.length(), n = t.length();
+        final int INF = Integer.MAX_VALUE / 2;
+
+        // pre[i] = length of the shortest prefix of t containing s[0..i) as a subsequence
+        int[] pre = new int[m + 1];
+        pre[0] = 0;
+        int p = 0;
+        for (int i = 0; i < m; i++) {
+            if (pre[i] == INF) { pre[i + 1] = INF; continue; }
+            while (p < n && t.charAt(p) != s.charAt(i)) p++;
+            if (p < n) { p++; pre[i + 1] = p; }
+            else pre[i + 1] = INF;
+        }
+        if (pre[m] <= n) return true; // already a subsequence, no replacement needed
+
+        // suf[i] = largest start index in t such that s[i..m) is a subsequence of t[suf[i]..n)
+        int[] suf = new int[m + 1];
+        suf[m] = n;
+        int q = n - 1;
+        for (int i = m - 1; i >= 0; i--) {
+            if (suf[i + 1] == -INF) { suf[i] = -INF; continue; }
+            while (q >= 0 && t.charAt(q) != s.charAt(i)) q--;
+            if (q >= 0) { suf[i] = q; q--; }
+            else suf[i] = -INF;
+        }
+
+        // replace s[i] with any letter: need at least one free char of t between prefix and suffix
+        for (int i = 0; i < m; i++) {
+            if (pre[i] != INF && suf[i + 1] != -INF && pre[i] < suf[i + 1]) return true;
+        }
+        return false;
+    }
+}
