@@ -1,0 +1,36 @@
+class Solution {
+    public int countPyramids(int[][] grid) {
+        return count(grid) + count(flip(grid));
+    }
+
+    // counts pyramidal plots (apex at top, widening downward) of height >= 2
+    private int count(int[][] g) {
+        int m = g.length, n = g[0].length;
+        int[][] dp = new int[m][n];
+        int total = 0;
+
+        // dp[i][j] = largest pyramid height with apex at (i, j), computed bottom-up
+        for (int i = m - 1; i >= 0; i--) {
+            for (int j = 0; j < n; j++) {
+                if (g[i][j] == 0) {
+                    dp[i][j] = 0;
+                } else if (i == m - 1 || j == 0 || j == n - 1) {
+                    dp[i][j] = 1;
+                } else {
+                    dp[i][j] = 1 + Math.min(dp[i + 1][j - 1],
+                                   Math.min(dp[i + 1][j], dp[i + 1][j + 1]));
+                }
+                if (dp[i][j] > 1) total += dp[i][j] - 1; // heights 2..dp[i][j]
+            }
+        }
+        return total;
+    }
+
+    // vertical flip turns inverse pyramids into regular pyramids
+    private int[][] flip(int[][] g) {
+        int m = g.length;
+        int[][] res = new int[m][];
+        for (int i = 0; i < m; i++) res[i] = g[m - 1 - i];
+        return res;
+    }
+}
