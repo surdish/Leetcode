@@ -1,0 +1,48 @@
+class Solution {
+    public int longestArithmetic(int[] nums) {
+        int n = nums.length;
+        int[] L = new int[n]; // longest arithmetic subarray ending at i
+        int[] R = new int[n]; // longest arithmetic subarray starting at i
+
+        L[0] = 1;
+        for (int i = 1; i < n; i++) {
+            if (i >= 2 && nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2]) L[i] = L[i - 1] + 1;
+            else L[i] = 2;
+        }
+        R[n - 1] = 1;
+        for (int i = n - 2; i >= 0; i--) {
+            if (i + 2 < n && nums[i + 1] - nums[i] == nums[i + 2] - nums[i + 1]) R[i] = R[i + 1] + 1;
+            else R[i] = 2;
+        }
+
+        int ans = 0;
+        for (int i = 0; i < n; i++) ans = Math.max(ans, L[i]); // no change needed
+
+        for (int i = 0; i < n; i++) {
+            // change nums[i] to extend the left run or the right run
+            if (i > 0) ans = Math.max(ans, L[i - 1] + 1);
+            if (i < n - 1) ans = Math.max(ans, R[i + 1] + 1);
+
+            // change nums[i] to join the left run and the right run
+            if (i > 0 && i < n - 1) {
+                long gap = (long) nums[i + 1] - nums[i - 1];
+                boolean ok;
+                if (L[i - 1] >= 2 && R[i + 1] >= 2) {
+                    long dl = nums[i - 1] - nums[i - 2];
+                    long dr = nums[i + 2] - nums[i + 1];
+                    ok = dl == dr && gap == 2 * dl;
+                } else if (L[i - 1] >= 2) {
+                    long dl = nums[i - 1] - nums[i - 2];
+                    ok = gap == 2 * dl;
+                } else if (R[i + 1] >= 2) {
+                    long dr = nums[i + 2] - nums[i + 1];
+                    ok = gap == 2 * dr;
+                } else {
+                    ok = gap % 2 == 0;
+                }
+                if (ok) ans = Math.max(ans, L[i - 1] + 1 + R[i + 1]);
+            }
+        }
+        return Math.min(ans, n);
+    }
+}
