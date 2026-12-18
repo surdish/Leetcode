@@ -1,0 +1,25 @@
+class Solution {
+    public long minimumCost(int[] nums, int[] cost, int k) {
+        int n = nums.length;
+        long[] P = new long[n + 1]; // prefix sums of nums
+        long[] C = new long[n + 1]; // prefix sums of cost
+        for (int i = 0; i < n; i++) {
+            P[i + 1] = P[i] + nums[i];
+            C[i + 1] = C[i] + cost[i];
+        }
+
+        // dp[r] = min cost to split the first r elements
+        long[] dp = new long[n + 1];
+        java.util.Arrays.fill(dp, Long.MAX_VALUE);
+        dp[0] = 0;
+
+        for (int r = 1; r <= n; r++) {
+            for (int l = 1; l <= r; l++) {
+                // last subarray is nums[l-1..r-1]
+                long segCost = P[r] * (C[r] - C[l - 1]) + (long) k * (C[n] - C[l - 1]);
+                dp[r] = Math.min(dp[r], dp[l - 1] + segCost);
+            }
+        }
+        return dp[n];
+    }
+}
